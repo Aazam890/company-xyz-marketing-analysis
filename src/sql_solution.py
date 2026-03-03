@@ -1,31 +1,14 @@
 import os
 import csv
 from db_connection import get_connection
-
-QUERY = """
-SELECT 
-    c.customer_id AS Customer,
-    c.age AS Age,
-    i.item_name AS Item,
-    SUM(o.quantity) AS Quantity
-FROM Customer c
-JOIN Sales s ON c.customer_id = s.customer_id
-JOIN Orders o ON s.sales_id = o.sales_id
-JOIN Items i ON o.item_id = i.item_id
-WHERE 
-    c.age BETWEEN 18 AND 35
-    AND o.quantity IS NOT NULL
-GROUP BY c.customer_id, c.age, i.item_name
-HAVING SUM(o.quantity) > 0
-ORDER BY c.customer_id;
-"""
+from query import SQL_QUERY
 
 def fetch_data_sql(db_path):
     conn = None
     try:
         conn = get_connection(db_path)
         cursor = conn.cursor()
-        cursor.execute(QUERY)
+        cursor.execute(SQL_QUERY)
         rows = cursor.fetchall()
         return rows
     except Exception as e:
@@ -54,5 +37,6 @@ if __name__ == "__main__":
     output_path = os.path.join(BASE_DIR, "output", "output_sql.csv")
 
     run_sql_solution(db_path,output_path)
+    print("🎯 CSV Generated Successfully!")
 
     
